@@ -289,8 +289,9 @@ function Option(props: {
   const dimensions = useTerminalDimensions()
 
   // Calculate max description length to ensure each skill takes only one line
-  const titleWidth = Math.min(props.title.length, 62)
-  const maxDescriptionLength = Math.max(0, Math.min(40, dimensions().width - titleWidth - 10))
+  const width = Math.max(20, dimensions().width - 28)
+  const titleWidth = Math.min(Bun.stringWidth(props.title), 62)
+  const maxDescriptionLength = Math.max(0, Math.min(40, width - titleWidth - 1))
 
   return (
     <>

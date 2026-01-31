@@ -1,15 +1,14 @@
 import { createMemo } from "solid-js"
 import { DialogSelect } from "@tui/ui/dialog-select"
 import { useDialog } from "@tui/ui/dialog"
-import { useSDK } from "@tui/context/sdk"
 import { useSync } from "@tui/context/sync"
-import { Identifier } from "@/id/id"
+import { usePromptRef } from "../context/prompt"
 import type { DialogSelectOption } from "@tui/ui/dialog-select"
 
 export function DialogSkills() {
   const dialog = useDialog()
-  const sdk = useSDK()
   const sync = useSync()
+  const promptRef = usePromptRef()
 
   // Get skills from the sync state
   const options = createMemo((): DialogSelectOption[] => {
@@ -37,13 +36,11 @@ export function DialogSkills() {
           dialog.clear()
           return
         }
-        // When a skill is selected, invoke it
-        const sessionID = sync.data.session.length > 0 ? sync.data.session[0].id : Identifier.ascending("session")
-        sdk.client.session.command({
-          sessionID,
-          command: option.value,
-          arguments: "",
-        })
+        // When a skill is selected, insert the command into the prompt
+        // so the user can type additional arguments after the skill name
+        const command = `/${option.value} `
+        promptRef.current?.set({ input: command, parts: [] })
+        promptRef.current?.focus()
         dialog.clear()
       }}
     />
