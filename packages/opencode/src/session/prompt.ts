@@ -49,6 +49,7 @@ import { fn } from "@/util/fn"
 import { SessionProcessor } from "./processor"
 import { TaskTool } from "@/tool/task"
 import { SessionStatus } from "./status"
+import { Skill } from "../skill"
 
 // @ts-ignore
 globalThis.AI_SDK_LOG_WARNINGS = false
@@ -1459,6 +1460,102 @@ export namespace SessionPrompt {
 
   export async function command(input: CommandInput) {
     log.info("command", input)
+
+    // Handle /skills command specially
+    if (input.command === "skills") {
+      const skills = await Skill.all()
+      const session = await Session.get(input.sessionID)
+      const model = input.model ? Provider.parseModel(input.model) : await lastModel(input.sessionID)
+
+      let output = "\n=== Discovered Skills ===\n\n"
+
+      if (skills.length === 0) {
+        output += "No skills found.\n\n"
+        output += "Skills are loaded from:\n"
+        output += "  - .opencode/skill/<name>/SKILL.md\n"
+        output += "  - .opencode/skills/<name>/SKILL.md\n"
+        output += "  - .claude/skills/<name>/SKILL.md\n"
+        output += "  - ~/.claude/skills/<name>/SKILL.md\n"
+        output += "  - ~/.config/cerebras/skills/<name>/SKILL.md\n"
+      } else {
+        for (const skill of skills) {
+          output += `📚 ${skill.name}\n`
+          output += `   Description: ${skill.description}\n`
+          output += `   Location: ${skill.location}\n\n`
+        }
+        output += `Total: ${skills.length} skill(s) found`
+      }
+
+      // Create user message
+      const userMsg: MessageV2.User = {
+        id: Identifier.ascending("message"),
+        sessionID: input.sessionID,
+        parentID: input.messageID,
+        mode: "build",
+        cost: 0,
+        path: {
+          cwd: Instance.directory,
+          root: Instance.worktree,
+        },
+        time: {
+          created: Date.now(),
+        },
+        role: "user",
+        agent: "build",
+        model: {
+          providerID: model.providerID,
+          modelID: model.modelID,
+        },
+      }
+      await Session.updateMessage(userMsg)
+
+      // Create assistant message with skills output
+      const msg: MessageV2.Assistant = {
+        id: Identifier.ascending("message"),
+        sessionID: input.sessionID,
+        parentID: userMsg.id,
+        mode: "build",
+        cost: 0,
+        path: {
+          cwd: Instance.directory,
+          root: Instance.worktree,
+        },
+        time: {
+          created: Date.now(),
+          completed: Date.now(),
+        },
+        role: "assistant",
+        tokens: {
+          input: 0,
+          output: 0,
+          reasoning: 0,
+          cache: { read: 0, write: 0 },
+        },
+        modelID: model.modelID,
+        providerID: model.providerID,
+      }
+      await Session.updateMessage(msg)
+
+      // Create text part with skills output
+      const part: MessageV2.TextPart = {
+        type: "text",
+        id: Identifier.ascending("part"),
+        messageID: msg.id,
+        sessionID: input.sessionID,
+        text: output,
+      }
+      await Session.updatePart(part)
+
+      Bus.publish(Command.Event.Executed, {
+        name: input.command,
+        sessionID: input.sessionID,
+        arguments: input.arguments,
+        messageID: msg.id,
+      })
+
+      return { info: msg, parts: [part] }
+    }
+
     const command = await Command.get(input.command)
     const agentName = command.agent ?? input.agent ?? "build"
 
