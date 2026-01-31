@@ -1461,49 +1461,6 @@ export namespace SessionPrompt {
   export async function command(input: CommandInput) {
     log.info("command", input)
 
-    // Handle /skills command specially
-    if (input.command === "skills") {
-      const skills = await Skill.all()
-      const model = input.model ? Provider.parseModel(input.model) : await lastModel(input.sessionID)
-      const agentName = input.agent ?? "build"
-
-      let output = "\n=== Discovered Skills ===\n\n"
-
-      if (skills.length === 0) {
-        output += "No skills found.\n\n"
-        output += "Skills are loaded from:\n"
-        output += "  - .opencode/skill/<name>/SKILL.md\n"
-        output += "  - .opencode/skills/<name>/SKILL.md\n"
-        output += "  - .claude/skills/<name>/SKILL.md\n"
-        output += "  - ~/.claude/skills/<name>/SKILL.md\n"
-        output += "  - ~/.config/cerebras/skills/<name>/SKILL.md\n"
-      } else {
-        for (const skill of skills) {
-          output += `📚 ${skill.name}\n`
-          output += `   Description: ${skill.description}\n`
-          output += `   Location: ${skill.location}\n\n`
-        }
-        output += `Total: ${skills.length} skill(s) found`
-      }
-
-      const result = (await prompt({
-        sessionID: input.sessionID,
-        messageID: input.messageID,
-        model,
-        agent: agentName,
-        parts: [{ type: "text", text: output }],
-      })) as MessageV2.WithParts
-
-      Bus.publish(Command.Event.Executed, {
-        name: input.command,
-        sessionID: input.sessionID,
-        arguments: input.arguments,
-        messageID: result.info.id,
-      })
-
-      return result
-    }
-
     // Handle /<skillName> pattern for skill invocation
     const skill = await Skill.get(input.command)
     if (skill) {

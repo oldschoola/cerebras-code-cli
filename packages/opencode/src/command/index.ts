@@ -5,7 +5,6 @@ import { Bus } from "../bus"
 import { Identifier } from "../id/id"
 import PROMPT_INITIALIZE from "./template/initialize.txt"
 import PROMPT_REVIEW from "./template/review.txt"
-import PROMPT_SKILLS from "./template/skills.txt"
 
 export namespace Command {
   export const Event = {
@@ -37,7 +36,6 @@ export namespace Command {
   export const Default = {
     INIT: "init",
     REVIEW: "review",
-    SKILLS: "skills",
   } as const
 
   const state = Instance.state(async () => {
@@ -54,11 +52,6 @@ export namespace Command {
         description: "review changes [commit|branch|pr], defaults to uncommitted",
         template: PROMPT_REVIEW.replace("${path}", Instance.worktree),
         subtask: true,
-      },
-      [Default.SKILLS]: {
-        name: Default.SKILLS,
-        description: "list all available skills",
-        template: PROMPT_SKILLS,
       },
     }
 
