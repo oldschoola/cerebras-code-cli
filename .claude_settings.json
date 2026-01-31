@@ -1,0 +1,39 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
+      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
+      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
+      "Glob(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
+      "Grep(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
+      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
+      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
+      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
+      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
+      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
+      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
+      "Glob(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
+      "Grep(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)",
+      "mcp__graphiti-memory__search_nodes(*)",
+      "mcp__graphiti-memory__search_facts(*)",
+      "mcp__graphiti-memory__add_episode(*)",
+      "mcp__graphiti-memory__get_episodes(*)",
+      "mcp__graphiti-memory__get_entity_edge(*)"
+    ]
+  }
+}

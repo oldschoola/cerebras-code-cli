@@ -1,0 +1,21 @@
+List all available skills from the skills directory.
+
+For each skill, display:
+- 📚 Skill name
+- Description
+- Location
+
+If no skills are found, display:
+```
+No skills found.
+
+Skills are loaded from:
+  - .opencode/skill/<name>/SKILL.md
+  - .cerebras/skill/<name>/SKILL.md
+  - .claude/skills/<name>/SKILL.md
+  - ~/.config/cerebras/skills/<name>/SKILL.md
+```
+
+Create ~/.config/cerebras/skills/ directory if it doesn't exist.
+
+$ARGUMENTS

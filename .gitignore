@@ -19,3 +19,6 @@ opencode.json
 a.out
 target
 wrangler-telemetry.local.toml
+
+# Auto Claude data directory
+.auto-claude/
