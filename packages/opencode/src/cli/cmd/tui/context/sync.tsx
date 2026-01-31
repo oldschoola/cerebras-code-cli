@@ -284,7 +284,19 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
           })
         }),
         sdk.client.app.agents({}, { throwOnError: true }).then((x) => setStore("agent", x.data ?? [])),
-        Skill.all().catch(() => []).then((x) => setStore("skill", x ?? [])),
+        Skill.all()
+          .catch((err) => {
+            Log.Default.error("Failed to load skills for sync", {
+              error: err instanceof Error ? err.message : String(err),
+              name: err instanceof Error ? err.name : undefined,
+              stack: err instanceof Error ? err.stack : undefined,
+            })
+            return []
+          })
+          .then((x) => {
+            Log.Default.info("Skills loaded for sync", { count: x?.length ?? 0 })
+            setStore("skill", x ?? [])
+          }),
         sdk.client.config.get({}, { throwOnError: true }).then((x) => setStore("config", x.data!)),
       ])
         .then(() => {

@@ -22,6 +22,7 @@ import { DialogHelp } from "./ui/dialog-help"
 import { DialogFeedback, type FeedbackMetadata } from "./component/dialog-feedback"
 import { CommandProvider, useCommandDialog } from "@tui/component/dialog-command"
 import { DialogAgent } from "@tui/component/dialog-agent"
+import { DialogSkills } from "./component/dialog-skills"
 import { DialogSessionList } from "@tui/component/dialog-session-list"
 import { KeybindProvider } from "@tui/context/keybind"
 import { ThemeProvider, useTheme } from "@tui/context/theme"
@@ -410,6 +411,14 @@ function App() {
       category: "Agent",
       onSelect: () => {
         dialog.replace(() => <DialogAgent />)
+      },
+    },
+    {
+      title: "List skills",
+      value: "skill.list",
+      category: "Agent",
+      onSelect: () => {
+        dialog.replace(() => <DialogSkills />)
       },
     },
     {
