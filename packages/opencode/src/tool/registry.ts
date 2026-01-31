@@ -10,9 +10,10 @@ import { TodoWriteTool, TodoReadTool } from "./todo"
 import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
 import { InvalidTool } from "./invalid"
-import { SkillTool } from "./skill"
+import { SkillTool, defineSkillTool } from "./skill"
 import { SwitchModeTool } from "./switch-mode"
 import type { Agent } from "../agent/agent"
+import { Skill } from "../skill"
 import { Tool } from "./tool"
 import { Instance } from "../project/instance"
 import { Config } from "../config/config"
@@ -86,6 +87,10 @@ export namespace ToolRegistry {
     const custom = await state().then((x) => x.custom)
     const config = await Config.get()
 
+    // Dynamically create individual skill tools for each discovered skill
+    const skills = await Skill.all()
+    const skillTools = skills.map(defineSkillTool)
+
     return [
       InvalidTool,
       BashTool,
@@ -96,7 +101,7 @@ export namespace ToolRegistry {
       EditTool,
       WriteTool,
       TaskTool,
-      SkillTool,
+      ...skillTools,
       WebFetchTool,
       TodoWriteTool,
       TodoReadTool,
