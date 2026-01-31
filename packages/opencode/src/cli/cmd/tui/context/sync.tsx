@@ -16,6 +16,7 @@ import type {
   ProviderAuthMethod,
   VcsInfo,
 } from "@opencode-ai/sdk/v2"
+import type { Skill } from "@/skill/skill"
 import { createStore, produce, reconcile } from "solid-js/store"
 import { useSDK } from "@tui/context/sdk"
 import { Binary } from "@opencode-ai/util/binary"
@@ -36,6 +37,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
       provider_next: ProviderListResponse
       provider_auth: Record<string, ProviderAuthMethod[]>
       agent: Agent[]
+      skill: Skill.Info[]
       command: Command[]
       permission: {
         [sessionID: string]: Permission[]
@@ -76,6 +78,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
       config: {},
       status: "loading",
       agent: [],
+      skill: [],
       permission: {},
       command: [],
       provider: [],
@@ -280,6 +283,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
           })
         }),
         sdk.client.app.agents({}, { throwOnError: true }).then((x) => setStore("agent", x.data ?? [])),
+        sdk.client.app.skills({}, { throwOnError: true }).then((x) => setStore("skill", x.data ?? [])),
         sdk.client.config.get({}, { throwOnError: true }).then((x) => setStore("config", x.data!)),
       ])
         .then(() => {

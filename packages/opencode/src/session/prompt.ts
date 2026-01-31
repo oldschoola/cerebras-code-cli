@@ -1559,46 +1559,60 @@ export namespace SessionPrompt {
     // Handle /<skillName> pattern for skill invocation
     const skill = await Skill.get(input.command)
     if (skill) {
-      // Load and parse skill content
-      const parsed = await ConfigMarkdown.parse(skill.location)
-      const dir = path.dirname(skill.location)
+      try {
+        // Load and parse skill content
+        const parsed = await ConfigMarkdown.parse(skill.location)
+        const dir = path.dirname(skill.location)
 
-      // Format skill content similar to SkillTool pattern
-      const skillContent = [
-        `## Skill: ${skill.name}`,
-        "",
-        `**Base directory**: ${dir}`,
-        "",
-        parsed.content.trim(),
-      ].join("\n")
+        // Format skill content similar to SkillTool pattern
+        const skillContent = [
+          `## Skill: ${skill.name}`,
+          "",
+          `**Base directory**: ${dir}`,
+          "",
+          parsed.content.trim(),
+        ].join("\n")
 
-      // Get model
-      const model = input.model ? Provider.parseModel(input.model) : await lastModel(input.sessionID)
-      const agentName = input.agent ?? "build"
+        // Get model
+        const model = input.model ? Provider.parseModel(input.model) : await lastModel(input.sessionID)
+        const agentName = input.agent ?? "build"
 
-      // Build prompt with skill content and any additional arguments
-      let promptText = skillContent
-      if (input.arguments && input.arguments.trim()) {
-        promptText += "\n\n" + `User message: ${input.arguments}`
+        // Build prompt with skill content and any additional arguments
+        let promptText = skillContent
+        if (input.arguments && input.arguments.trim()) {
+          promptText += "\n\n" + `User message: ${input.arguments}`
+        }
+
+        // Send skill content to AI for processing
+        const result = (await prompt({
+          sessionID: input.sessionID,
+          messageID: input.messageID,
+          model,
+          agent: agentName,
+          parts: [{ type: "text", text: promptText }],
+        })) as MessageV2.WithParts
+
+        Bus.publish(Command.Event.Executed, {
+          name: input.command,
+          sessionID: input.sessionID,
+          arguments: input.arguments,
+          messageID: result.info.id,
+        })
+
+        return result
+      } catch (error) {
+        // If skill invocation fails, show error to user
+        log.error("Failed to invoke skill", { skill: input.command, error })
+        const errorMsg = error instanceof Error ? error.message : String(error)
+        const errorResult = await prompt({
+          sessionID: input.sessionID,
+          messageID: input.messageID,
+          model: await lastModel(input.sessionID),
+          agent: input.agent ?? "build",
+          parts: [{ type: "text", text: `Error invoking skill "${input.command}": ${errorMsg}` }],
+        })
+        return errorResult
       }
-
-      // Send skill content to AI for processing
-      const result = (await prompt({
-        sessionID: input.sessionID,
-        messageID: input.messageID,
-        model,
-        agent: agentName,
-        parts: [{ type: "text", text: promptText }],
-      })) as MessageV2.WithParts
-
-      Bus.publish(Command.Event.Executed, {
-        name: input.command,
-        sessionID: input.sessionID,
-        arguments: input.arguments,
-        messageID: result.info.id,
-      })
-
-      return result
     }
 
     const command = await Command.get(input.command)

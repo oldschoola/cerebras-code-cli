@@ -24,6 +24,7 @@ import { createColors, createFrames } from "../../ui/spinner.ts"
 import { useDialog } from "@tui/ui/dialog"
 import { DialogProvider as DialogProviderConnect } from "../dialog-provider"
 import { useToast } from "../../ui/toast"
+import { DialogSkills } from "../dialog-skills"
 
 export type PromptProps = {
   sessionID?: string
@@ -455,9 +456,20 @@ export function Prompt(props: PromptProps) {
       setStore("mode", "normal")
     } else if (inputText.startsWith("/")) {
       let [command, ...args] = inputText.split(" ")
+      const commandName = command.slice(1)
+
+      // Handle /skills command specially - show dialog instead of sending to backend
+      if (commandName === "skills") {
+        dialog.replace(() => <DialogSkills />)
+        setStore("prompt", { input: "", parts: [] })
+        input.clear()
+        props.onSubmit?.()
+        return
+      }
+
       sdk.client.session.command({
         sessionID,
-        command: command.slice(1),
+        command: commandName,
         arguments: args.join(" "),
         agent: local.agent.current().name,
         model: `${selectedModel.providerID}/${selectedModel.modelID}`,
