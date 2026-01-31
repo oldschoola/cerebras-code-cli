@@ -286,6 +286,11 @@ function Option(props: {
 }) {
   const { theme } = useTheme()
   const fg = selectedForeground(theme)
+  const dimensions = useTerminalDimensions()
+
+  // Calculate max description length to ensure each skill takes only one line
+  const titleWidth = Math.min(props.title.length, 62)
+  const maxDescriptionLength = Math.max(0, Math.min(40, dimensions().width - titleWidth - 10))
 
   return (
     <>
@@ -304,7 +309,7 @@ function Option(props: {
       >
         {Locale.truncate(props.title, 62)}
         <Show when={props.description}>
-          <span style={{ fg: props.active ? fg : theme.textMuted }}> {props.description}</span>
+          <span style={{ fg: props.active ? fg : theme.textMuted }}> {Locale.truncate(props.description!, maxDescriptionLength)}</span>
         </Show>
       </text>
       <Show when={props.footer}>
