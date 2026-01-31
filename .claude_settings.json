@@ -11,14 +11,14 @@
       "Edit(./**)",
       "Glob(./**)",
       "Grep(./**)",
-      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
-      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
-      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
-      "Glob(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
-      "Grep(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/**)",
-      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
-      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
-      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/001-implement-skills-command-system/.auto-claude/specs/001-implement-skills-command-system/**)",
+      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/**)",
+      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/**)",
+      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/**)",
+      "Glob(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/**)",
+      "Grep(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/**)",
+      "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/.auto-claude/specs/002-fix-skills-visibility-and-commands/**)",
+      "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/.auto-claude/specs/002-fix-skills-visibility-and-commands/**)",
+      "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/worktrees/tasks/002-fix-skills-visibility-and-commands/.auto-claude/specs/002-fix-skills-visibility-and-commands/**)",
       "Read(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
       "Write(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
       "Edit(/home/formatme/projects/cerebras-code-cli/.auto-claude/**)",
@@ -28,12 +28,7 @@
       "WebFetch(*)",
       "WebSearch(*)",
       "mcp__context7__resolve-library-id(*)",
-      "mcp__context7__get-library-docs(*)",
-      "mcp__graphiti-memory__search_nodes(*)",
-      "mcp__graphiti-memory__search_facts(*)",
-      "mcp__graphiti-memory__add_episode(*)",
-      "mcp__graphiti-memory__get_episodes(*)",
-      "mcp__graphiti-memory__get_entity_edge(*)"
+      "mcp__context7__get-library-docs(*)"
     ]
   }
 }
