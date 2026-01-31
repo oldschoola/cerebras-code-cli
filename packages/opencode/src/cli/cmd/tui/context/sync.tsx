@@ -16,6 +16,8 @@ import type {
   ProviderAuthMethod,
   VcsInfo,
 } from "@opencode-ai/sdk/v2"
+import { Skill } from "@/skill/skill"
+import type { Skill as SkillType } from "@/skill/skill"
 import { createStore, produce, reconcile } from "solid-js/store"
 import { useSDK } from "@tui/context/sdk"
 import { Binary } from "@opencode-ai/util/binary"
@@ -36,6 +38,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
       provider_next: ProviderListResponse
       provider_auth: Record<string, ProviderAuthMethod[]>
       agent: Agent[]
+      skill: SkillType.Info[]
       command: Command[]
       permission: {
         [sessionID: string]: Permission[]
@@ -76,6 +79,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
       config: {},
       status: "loading",
       agent: [],
+      skill: [],
       permission: {},
       command: [],
       provider: [],
@@ -280,6 +284,19 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
           })
         }),
         sdk.client.app.agents({}, { throwOnError: true }).then((x) => setStore("agent", x.data ?? [])),
+        Skill.all()
+          .catch((err) => {
+            Log.Default.error("Failed to load skills for sync", {
+              error: err instanceof Error ? err.message : String(err),
+              name: err instanceof Error ? err.name : undefined,
+              stack: err instanceof Error ? err.stack : undefined,
+            })
+            return []
+          })
+          .then((x) => {
+            Log.Default.info("Skills loaded for sync", { count: x?.length ?? 0 })
+            setStore("skill", x ?? [])
+          }),
         sdk.client.config.get({}, { throwOnError: true }).then((x) => setStore("config", x.data!)),
       ])
         .then(() => {

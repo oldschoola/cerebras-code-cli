@@ -1,5 +1,8 @@
 import { cmd } from "../cmd"
 import { tui } from "./app"
+import { Instance } from "@/project/instance"
+import { InstanceBootstrap } from "@/project/bootstrap"
+import { Log } from "@/util/log"
 
 export const AttachCommand = cmd({
   command: "attach <url>",
@@ -16,10 +19,25 @@ export const AttachCommand = cmd({
         description: "directory to run in",
       }),
   handler: async (args) => {
-    if (args.dir) process.chdir(args.dir)
-    await tui({
-      url: args.url,
-      args: {},
+    const targetDir = args.dir ? args.dir : process.cwd()
+    await Instance.provide({
+      directory: targetDir,
+      init: async () => {
+        try {
+          await InstanceBootstrap()
+        } catch (error) {
+          // Non-fatal: allow TUI to start even if bootstrap fails
+          Log.Default.warn("TUI instance bootstrap skipped or failed", {
+            error: error instanceof Error ? error.message : String(error),
+          })
+        }
+      },
+      async fn() {
+        await tui({
+          url: args.url,
+          args: {},
+        })
+      },
     })
   },
 })

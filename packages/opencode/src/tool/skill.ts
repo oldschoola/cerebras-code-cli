@@ -6,6 +6,49 @@ import { ConfigMarkdown } from "../config/markdown"
 import { Permission } from "../permission"
 import { Config } from "../config/config"
 
+export function defineSkillTool(skill: Skill.Info): Tool.Info {
+  const parameters = z.object({})
+
+  return Tool.define(`skill:${skill.name}`, {
+    description: skill.description,
+    parameters,
+    async execute(_params: z.infer<typeof parameters>, ctx) {
+      // Ask for permission (webfetch permission controls skill loading)
+      const config = await Config.get()
+      if (config.permission?.webfetch === "ask") {
+        await Permission.ask({
+          type: "skill",
+          pattern: skill.name,
+          sessionID: ctx.sessionID,
+          messageID: ctx.messageID,
+          callID: ctx.callID,
+          title: `Load skill: ${skill.name}`,
+          metadata: {
+            name: skill.name,
+            description: skill.description,
+          },
+        })
+      }
+
+      // Load and parse skill content
+      const parsed = await ConfigMarkdown.parse(skill.location)
+      const dir = path.dirname(skill.location)
+
+      // Format output similar to plugin pattern
+      const output = [`## Skill: ${skill.name}`, "", `**Base directory**: ${dir}`, "", parsed.content.trim()].join("\n")
+
+      return {
+        title: `Loaded skill: ${skill.name}`,
+        output,
+        metadata: {
+          name: skill.name,
+          dir,
+        },
+      }
+    },
+  })
+}
+
 export const SkillTool = Tool.define("skill", async () => {
   const skills = await Skill.all()
 

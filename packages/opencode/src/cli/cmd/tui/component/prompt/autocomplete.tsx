@@ -300,6 +300,11 @@ export function Autocomplete(props: {
         onSelect: () => command.trigger("agent.list"),
       },
       {
+        display: "/skills",
+        description: "list skills",
+        onSelect: () => command.trigger("skill.list"),
+      },
+      {
         display: "/session",
         aliases: ["/resume", "/continue"],
         description: "list sessions",

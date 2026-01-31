@@ -145,7 +145,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     if (evt.name === "return") {
       const option = selected()
       if (option) {
-        // evt.preventDefault()
+        evt.preventDefault()
         if (option.onSelect) option.onSelect(dialog)
         props.onSelect?.(option)
       }
@@ -286,6 +286,13 @@ function Option(props: {
 }) {
   const { theme } = useTheme()
   const fg = selectedForeground(theme)
+  const dimensions = useTerminalDimensions()
+
+  // Calculate max description length to ensure each skill takes only one line
+  const width = Math.max(20, dimensions().width - 28)
+  const truncatedTitle = Locale.truncate(props.title, 62)
+  const titleWidth = Bun.stringWidth(truncatedTitle)
+  const maxDescriptionLength = Math.max(0, Math.min(30, width - titleWidth - 1))
 
   return (
     <>
@@ -299,12 +306,11 @@ function Option(props: {
         fg={props.active ? fg : props.current ? theme.primary : theme.text}
         attributes={props.active ? TextAttributes.BOLD : undefined}
         overflow="hidden"
-        wrapMode="word"
         paddingLeft={3}
       >
         {Locale.truncate(props.title, 62)}
         <Show when={props.description}>
-          <span style={{ fg: props.active ? fg : theme.textMuted }}> {props.description}</span>
+          <span style={{ fg: props.active ? fg : theme.textMuted }}> {Locale.truncate(props.description!, maxDescriptionLength)}</span>
         </Show>
       </text>
       <Show when={props.footer}>

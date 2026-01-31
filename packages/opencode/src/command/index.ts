@@ -55,6 +55,7 @@ export namespace Command {
       },
     }
 
+    // Register user-defined commands from config
     for (const [name, command] of Object.entries(cfg.command ?? {})) {
       result[name] = {
         name,
@@ -63,6 +64,21 @@ export namespace Command {
         description: command.description,
         template: command.template,
         subtask: command.subtask,
+      }
+    }
+
+    // Dynamically register individual skills as commands
+    // This makes skills appear in autocomplete and enables /<skillname> syntax
+    const { Skill } = await import("../skill")
+    const skills = await Skill.all()
+    for (const skill of skills) {
+      // Only register if not already overridden by user config
+      if (!result[skill.name]) {
+        result[skill.name] = {
+          name: skill.name,
+          description: skill.description,
+          template: `Load the ${skill.name} skill.\n\nThe skill content will be automatically loaded and processed.\n\n$ARGUMENTS`,
+        }
       }
     }
 

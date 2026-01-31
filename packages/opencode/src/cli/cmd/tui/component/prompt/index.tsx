@@ -19,12 +19,12 @@ import { useExit } from "../../context/exit"
 import { Clipboard } from "../../util/clipboard"
 import type { FilePart } from "@opencode-ai/sdk/v2"
 import { TuiEvent } from "../../event"
-import { iife } from "@/util/iife"
 import { Locale } from "@/util/locale"
 import { createColors, createFrames } from "../../ui/spinner.ts"
 import { useDialog } from "@tui/ui/dialog"
 import { DialogProvider as DialogProviderConnect } from "../dialog-provider"
 import { useToast } from "../../ui/toast"
+import { DialogSkills } from "../dialog-skills"
 
 export type PromptProps = {
   sessionID?: string
@@ -454,18 +454,22 @@ export function Prompt(props: PromptProps) {
         command: inputText,
       })
       setStore("mode", "normal")
-    } else if (
-      inputText.startsWith("/") &&
-      iife(() => {
-        const command = inputText.split(" ")[0].slice(1)
-        console.log(command)
-        return sync.data.command.some((x) => x.name === command)
-      })
-    ) {
+    } else if (inputText.startsWith("/")) {
       let [command, ...args] = inputText.split(" ")
+      const commandName = command.slice(1)
+
+      // Handle /skills command specially - show dialog instead of sending to backend
+      if (commandName === "skills") {
+        dialog.replace(() => <DialogSkills />)
+        setStore("prompt", { input: "", parts: [] })
+        input.clear()
+        props.onSubmit?.()
+        return
+      }
+
       sdk.client.session.command({
         sessionID,
-        command: command.slice(1),
+        command: commandName,
         arguments: args.join(" "),
         agent: local.agent.current().name,
         model: `${selectedModel.providerID}/${selectedModel.modelID}`,

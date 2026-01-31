@@ -41,6 +41,7 @@ export namespace Skill {
 
   const OPENCODE_SKILL_GLOB = new Bun.Glob("{skill,skills}/**/SKILL.md")
   const CLAUDE_SKILL_GLOB = new Bun.Glob("skills/**/SKILL.md")
+  const CEREBRAS_SKILL_GLOB = new Bun.Glob("**/SKILL.md")
 
   export const state = Instance.state(async () => {
     const skills: Record<string, Info> = {}
@@ -120,6 +121,28 @@ export namespace Skill {
         onlyFiles: true,
         followSymlinks: true,
       })) {
+        await addSkill(match)
+      }
+    }
+
+    // Also include global ~/.config/cerebras/skills/
+    const globalCerebras = `${Global.Path.config}/skills`
+    const globalCerebrasStats = await stat(globalCerebras).catch(() => null)
+    if (globalCerebrasStats?.isDirectory()) {
+      const matches = await Array.fromAsync(
+        CEREBRAS_SKILL_GLOB.scan({
+          cwd: globalCerebras,
+          absolute: true,
+          onlyFiles: true,
+          followSymlinks: true,
+          dot: true,
+        }),
+      ).catch((error) => {
+        log.error("failed ~/.config/cerebras/skills/ directory scan for skills", { error })
+        return []
+      })
+
+      for (const match of matches) {
         await addSkill(match)
       }
     }
