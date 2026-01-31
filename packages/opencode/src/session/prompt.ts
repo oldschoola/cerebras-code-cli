@@ -1556,6 +1556,51 @@ export namespace SessionPrompt {
       return { info: msg, parts: [part] }
     }
 
+    // Handle /<skillName> pattern for skill invocation
+    const skill = await Skill.get(input.command)
+    if (skill) {
+      // Load and parse skill content
+      const parsed = await ConfigMarkdown.parse(skill.location)
+      const dir = path.dirname(skill.location)
+
+      // Format skill content similar to SkillTool pattern
+      const skillContent = [
+        `## Skill: ${skill.name}`,
+        "",
+        `**Base directory**: ${dir}`,
+        "",
+        parsed.content.trim(),
+      ].join("\n")
+
+      // Get model
+      const model = input.model ? Provider.parseModel(input.model) : await lastModel(input.sessionID)
+      const agentName = input.agent ?? "build"
+
+      // Build prompt with skill content and any additional arguments
+      let promptText = skillContent
+      if (input.arguments && input.arguments.trim()) {
+        promptText += "\n\n" + `User message: ${input.arguments}`
+      }
+
+      // Send skill content to AI for processing
+      const result = (await prompt({
+        sessionID: input.sessionID,
+        messageID: input.messageID,
+        model,
+        agent: agentName,
+        parts: [{ type: "text", text: promptText }],
+      })) as MessageV2.WithParts
+
+      Bus.publish(Command.Event.Executed, {
+        name: input.command,
+        sessionID: input.sessionID,
+        arguments: input.arguments,
+        messageID: result.info.id,
+      })
+
+      return result
+    }
+
     const command = await Command.get(input.command)
     const agentName = command.agent ?? input.agent ?? "build"
 
