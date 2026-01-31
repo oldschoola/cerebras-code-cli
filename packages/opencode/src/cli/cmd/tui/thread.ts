@@ -6,6 +6,8 @@ import path from "path"
 import { UI } from "@/cli/ui"
 import { iife } from "@/util/iife"
 import { Log } from "@/util/log"
+import { Instance } from "@/project/instance"
+import { InstanceBootstrap } from "@/project/bootstrap"
 
 declare global {
   const OPENCODE_WORKER_PATH: string
@@ -97,24 +99,40 @@ export const TuiThreadCommand = cmd({
       return piped ? piped + "\n" + args.prompt : args.prompt
     })
 
-    const tuiPromise = tui({
-      url: server.url,
-      args: {
-        continue: args.continue,
-        sessionID: args.session,
-        agent: args.agent,
-        model: args.model,
-        prompt,
+    // Provide instance context for skill discovery and other project-level operations
+    await Instance.provide({
+      directory: cwd,
+      init: async () => {
+        try {
+          await InstanceBootstrap()
+        } catch (error) {
+          // Non-fatal: allow TUI to start even if bootstrap fails
+          Log.Default.warn("TUI instance bootstrap skipped or failed", {
+            error: error instanceof Error ? error.message : String(error),
+          })
+        }
       },
-      onExit: async () => {
-        await client.call("shutdown", undefined)
+      async fn() {
+        const tuiPromise = tui({
+          url: server.url,
+          args: {
+            continue: args.continue,
+            sessionID: args.session,
+            agent: args.agent,
+            model: args.model,
+            prompt,
+          },
+          onExit: async () => {
+            await client.call("shutdown", undefined)
+          },
+        })
+
+        setTimeout(() => {
+          client.call("checkUpgrade", { directory: cwd }).catch(() => {})
+        }, 1000)
+
+        await tuiPromise
       },
     })
-
-    setTimeout(() => {
-      client.call("checkUpgrade", { directory: cwd }).catch(() => {})
-    }, 1000)
-
-    await tuiPromise
   },
 })
