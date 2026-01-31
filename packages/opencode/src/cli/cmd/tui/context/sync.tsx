@@ -283,7 +283,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
           })
         }),
         sdk.client.app.agents({}, { throwOnError: true }).then((x) => setStore("agent", x.data ?? [])),
-        sdk.client.app.skills({}, { throwOnError: true }).then((x) => setStore("skill", x.data ?? [])),
+        (sdk.client.app as any).skills({}, { throwOnError: true }).then((x: { data?: Skill.Info[] }) => setStore("skill", x.data ?? [])),
         sdk.client.config.get({}, { throwOnError: true }).then((x) => setStore("config", x.data!)),
       ])
         .then(() => {

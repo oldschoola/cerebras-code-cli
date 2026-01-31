@@ -38,7 +38,7 @@ export function DialogSkills() {
           return
         }
         // When a skill is selected, invoke it
-        const sessionID = sync.data.session.length > 0 ? sync.data.session[0] : Identifier.generate("session")
+        const sessionID = sync.data.session.length > 0 ? sync.data.session[0].id : Identifier.ascending("session")
         sdk.client.session.command({
           sessionID,
           command: option.value,
