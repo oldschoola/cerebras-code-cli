@@ -290,8 +290,9 @@ function Option(props: {
 
   // Calculate max description length to ensure each skill takes only one line
   const width = Math.max(20, dimensions().width - 28)
-  const titleWidth = Math.min(Bun.stringWidth(props.title), 62)
-  const maxDescriptionLength = Math.max(0, Math.min(40, width - titleWidth - 1))
+  const truncatedTitle = Locale.truncate(props.title, 62)
+  const titleWidth = Bun.stringWidth(truncatedTitle)
+  const maxDescriptionLength = Math.max(0, Math.min(30, width - titleWidth - 1))
 
   return (
     <>
